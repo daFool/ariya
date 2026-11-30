@@ -1,0 +1,9 @@
+services:
+  ariya:
+    build:
+      context: .
+      dockerfile: Containerfile
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
