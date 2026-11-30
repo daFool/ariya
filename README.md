@@ -5,6 +5,7 @@ Asynkroninen Python-konttisovellus Suomen sähköautojen latausasematietojen (op
 Katso yksityiskohtainen suunnittelu dokumenteista:
 - [docs/architecture.md](docs/architecture.md) — arkkitehtuuri, synkronointijärjestys ja reunaehdot
 - [docs/relations.md](docs/relations.md) — PostgreSQL + PostGIS -tietokantarakenne, mäppäykset ja paikkatietokyselyt
+- [docs/deployment-rocky-linux.md](docs/deployment-rocky-linux.md) — käyttöönotto ja päivittäminen Rocky Linux 9.x -virtuaalikoneella
 
 ## Ominaisuudet
 
