@@ -1,0 +1,32 @@
+FROM docker.io/library/python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    WEB_HOST=0.0.0.0 \
+    WEB_PORT=5000 \
+    WEB_WORKERS=2 \
+    WEB_THREADS=4
+
+WORKDIR /app
+
+# Create a non-root user for container execution.
+RUN groupadd --gid 10001 ariya \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin ariya
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --no-cache-dir ".[web]" \
+    && chown -R ariya:ariya /app
+
+USER ariya
+
+EXPOSE 5000
+
+STOPSIGNAL SIGTERM
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-m", "ariya.web.healthcheck"]
+
+ENTRYPOINT ["sh", "-c", "exec gunicorn --workers \"${WEB_WORKERS:-2}\" --threads \"${WEB_THREADS:-4}\" --bind \"${WEB_HOST:-0.0.0.0}:${WEB_PORT:-5000}\" --access-logfile - --error-logfile - ariya.web.wsgi:app"]

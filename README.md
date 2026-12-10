@@ -3,8 +3,9 @@
 Asynkroninen Python-konttisovellus Suomen sähköautojen latausasematietojen (operaattorit, sijainnit, latauspisteet, hinnastot ja reaaliaikainen saatavuus) keräämiseen [Fintraffic Digitraffic AFIR](https://www.digitraffic.fi/en/road-traffic/afir/) REST- ja MQTT-rajapinnoista PostgreSQL + PostGIS -tietokantaan.
 
 Katso yksityiskohtainen suunnittelu dokumenteista:
-- [docs/architecture.md](docs/architecture.md) — arkkitehtuuri, synkronointijärjestys ja reunaehdot
+- [docs/backend_architectre.md](docs/backend_architectre.md) — kerääjän arkkitehtuuri, synkronointijärjestys ja reunaehdot
 - [docs/relations.md](docs/relations.md) — PostgreSQL + PostGIS -tietokantarakenne, mäppäykset ja paikkatietokyselyt
+- [docs/frontend_architecture.md](docs/frontend_architecture.md) — Flask-web-sovellus, OCPI-hinnanlaskenta ja karttanäkymä
 - [docs/deployment-rocky-linux.md](docs/deployment-rocky-linux.md) — käyttöönotto ja päivittäminen Rocky Linux 9.x -virtuaalikoneella
 
 ## Ominaisuudet
@@ -35,7 +36,16 @@ Katso yksityiskohtainen suunnittelu dokumenteista:
    ```bash
    curl http://localhost:8080/healthz
    curl http://localhost:8080/readyz
+   curl http://localhost:5000/health
    ```
+
+## Web-sovellus (`ariya-web`)
+
+`compose.yaml` sisältää oman konttipalvelun `ariya-web` ([Containerfile.web](Containerfile.web)), joka etsii selaimen sijainnin perusteella halvimmat vapaat CCS-suurteholatausasemat ja näyttää ne MapLibre GL JS + OpenFreeMap -kartalla:
+
+- Suojattu HTTP Basic Authilla (`WEB_AUTH_USERNAME` ja `WEB_AUTH_PASSWORD` `.env`-tiedostossa).
+- Suositeltu read-only-tietokantakäyttäjä: [sql/web_readonly_user.sql](sql/web_readonly_user.sql) (`WEB_DATABASE_URL`).
+- Selaimen `Geolocation API` ja Basic Auth edellyttävät tuotannossa **HTTPS**-käänteisproxya (paikallisesti `http://localhost:5000` toimii ilman TLS:ää).
 
 ## Paikallinen kehitys ja testaus
 

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Ariya — Halvin vapaa suurteholatausasema</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css"
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-bolt" aria-hidden="true">⚡</span>
+        <div>
+          <h1>Ariya Lataushaku</h1>
+          <p class="subtitle">Halvin vapaa CCS-suurteholatausasema lähelläsi (sis. ALV)</p>
+        </div>
+      </div>
+      <div class="topbar-meta" id="generated-at" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card controls-card" aria-label="Latausasetukset">
+      <form id="search-form" class="controls-grid">
+        <div class="field">
+          <label for="input-kwh">Latausmäärä (kWh)</label>
+          <input
+            id="input-kwh"
+            name="kwh"
+            type="number"
+            min="1"
+            max="500"
+            step="1"
+            value="{{ defaults.kwh | int }}"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="input-duration">Latauksen kesto (min)</label>
+          <input
+            id="input-duration"
+            name="duration_min"
+            type="number"
+            min="1"
+            max="1440"
+            step="5"
+            value="{{ defaults.duration_min }}"
+            required
+          >
+          <div class="quick-chips" role="group" aria-label="Keston pikavalinnat">
+            <button type="button" class="chip" data-duration="30">30 min</button>
+            <button type="button" class="chip" data-duration="45">45 min</button>
+            <button type="button" class="chip" data-duration="60">1 h</button>
+            <button type="button" class="chip" data-duration="90">1,5 h</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="input-radius">Hakusäde (km)</label>
+          <input
+            id="input-radius"
+            name="radius_km"
+            type="number"
+            min="1"
+            max="200"
+            step="1"
+            value="{{ defaults.radius_km | int }}"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="input-min-kw">Minimiteho (kW)</label>
+          <select id="input-min-kw" name="min_kw">
+            <option value="50" {% if defaults.min_kw == 50 %}selected{% endif %}>≥ 50 kW</option>
+            <option value="100" {% if defaults.min_kw == 100 %}selected{% endif %}>≥ 100 kW</option>
+            <option value="150" {% if defaults.min_kw == 150 %}selected{% endif %}>≥ 150 kW</option>
+            <option value="200" {% if defaults.min_kw == 200 %}selected{% endif %}>≥ 200 kW</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-locate" class="btn btn-primary">
+            Hae sijaintini ja etsi
+          </button>
+          <button type="submit" id="btn-refresh" class="btn btn-secondary" disabled>
+            Päivitä haku
+          </button>
+        </div>
+      </form>
+
+      <div class="status-bar" id="status-bar" role="status" aria-live="polite">
+        Asetukset tallentuvat automaattisesti selaimeen. Paina <strong>Hae sijaintini ja etsi</strong> tai klikkaa sijaintia kartalta.
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="results-column" aria-label="Hakutulokset">
+        <div id="best-container"></div>
+
+        <div class="list-header" id="list-header" hidden>
+          <h2>Kaikki vapaat asemat</h2>
+          <span id="results-count" class="badge"></span>
+        </div>
+
+        <div id="stations-list" class="stations-list"></div>
+      </section>
+
+      <section class="map-column" aria-label="Kartta">
+        <div class="card map-card">
+          <div class="map-toolbar">
+            <span id="coords-label">Sijainti: ei valittu</span>
+            <span class="map-hint">Vinkki: voit myös klikata karttaa valitaksesi hakupisteen</span>
+          </div>
+          <div id="map" class="map-canvas"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    window.ARIYA_DEFAULTS = {{ defaults | tojson }};
+  </script>
+  <script
+    src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"
+    crossorigin=""
+  ></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

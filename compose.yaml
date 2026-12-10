@@ -7,3 +7,12 @@ services:
     network_mode: host
     env_file:
       - .env
+
+  ariya-web:
+    build:
+      context: .
+      dockerfile: Containerfile.web
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env

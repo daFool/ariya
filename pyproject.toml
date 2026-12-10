@@ -15,7 +15,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+web = [
+    "flask>=3.1.0,<4.0",
+    "gunicorn>=23.0.0,<24.0",
+]
 dev = [
+    "flask>=3.1.0,<4.0",
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
@@ -24,9 +29,13 @@ dev = [
 [project.scripts]
 ariya = "ariya.__main__:main"
 ariya-healthcheck = "ariya.healthcheck:main"
+ariya-web = "ariya.web.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"ariya.web" = ["templates/*.html", "static/*"]
 
 [tool.ruff]
 line-length = 100
